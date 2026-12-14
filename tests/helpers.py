@@ -71,3 +71,73 @@ def zip_bytes(entries: dict[str, bytes]) -> bytes:
         for n, d in entries.items():
             z.writestr(n, d)
     return buf.getvalue()
+
+
+# --- publisher repository fixtures -------------------------------------------------
+
+import json
+import shutil
+import subprocess
+
+
+def make_key(directory: Path, name: str = "publisher") -> tuple[Path, str]:
+    """Creates an ed25519 key pair; returns (private key path, public key line)."""
+    key = directory / name
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", name, "-f", str(key)], check=True)
+    pub = key.with_suffix(".pub").read_text().split()
+    return key, f"{pub[0]} {pub[1]}"
+
+
+def key_file(public_key: str, owner: str = "Example App Provider", role: str = "publisher",
+             revoked: dict | None = None) -> dict:
+    from darctl.trust.keys import fingerprint
+    entry = {"key_id": fingerprint(public_key), "public_key": public_key, "valid_from": "2026-01-01T00:00:00Z"}
+    if revoked:
+        entry["revoked"] = revoked
+    return {"schema_version": "1.0", "owner": {"name": owner, "role": role, "domain": "example.com"},
+            "keys": [entry], "extensions": {}}
+
+
+def metadata_for(dar_path: Path, key_id: str) -> dict:
+    from darctl.dar import read_dar
+    dar = read_dar(dar_path)
+    return {
+        "schema_version": "1.0",
+        "package_name": dar.main.name,
+        "package_version": dar.main.version,
+        "package_id": dar.main.package_id,
+        "dar_sha256": dar.sha256,
+        "release_date": "2026-12-14T00:00:00Z",
+        "description": "Fixture package",
+        "publisher": {"name": "Example App Provider", "organization": "Example App Provider Ltd",
+                      "key_id": key_id, "repository_url": "https://example.com/packages"},
+        "dependencies": [{"package_name": p.name, "package_version": p.version, "package_id": p.package_id}
+                         for p in dar.dependencies()],
+        "contact": {"security_email": "security@example.com", "support_url": "https://example.com/support"},
+        "extensions": {},
+    }
+
+
+def write_json(path: Path, doc) -> None:
+    path.write_text(json.dumps(doc, indent=2) + "\n")
+
+
+def make_package_dir(repo: Path, dar_path: Path, private_key: Path, public_key: str, app: str = "example",
+                     metadata: dict | None = None, sign: bool = True) -> Path:
+    """Lays out apps/<app>/packages/<name>-<version>_<id>/ with a signed metadata.json."""
+    from darctl.dar import read_dar
+    from darctl.trust.keys import fingerprint
+    from darctl.trust.ssh import sign as ssh_sign
+    dar = read_dar(dar_path)
+    pkg = repo / "apps" / app / "packages" / f"{dar.main.name}-{dar.main.version}_{dar.main.package_id}"
+    pkg.mkdir(parents=True)
+    shutil.copy(dar_path, pkg / "package.dar")
+    write_json(pkg / "metadata.json", metadata or metadata_for(dar_path, fingerprint(public_key)))
+    if sign:
+        (pkg / "metadata.json.sig").write_bytes(ssh_sign((pkg / "metadata.json").read_bytes(), private_key))
+    return pkg
+
+
+def resign(pkg: Path, private_key: Path) -> None:
+    from darctl.trust.ssh import sign as ssh_sign
+    (pkg / "metadata.json.sig").write_bytes(ssh_sign((pkg / "metadata.json").read_bytes(), private_key))

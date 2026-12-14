@@ -84,11 +84,39 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _inspect(args) -> int:
-    raise NotImplementedError("inspect")
+    from . import checks
+    from .report import inventory, render_inventory, render_report
+    from .sources.gitdir import PackageDir
+    from .trust.keys import Keyring
+
+    report, ctx = checks.run(PackageDir.open(args.package), Keyring(), checks=[
+        checks.check_files, checks.check_dar, checks.check_metadata_schema, checks.check_dar_hash,
+        checks.check_identity, checks.check_dependencies])
+    if ctx.dar is None:
+        print(render_report(report), file=sys.stderr)
+        return EXIT_FAIL
+    inv = inventory(ctx.dar, ctx.metadata)
+    if args.json:
+        _print_json({"inventory": inv, "comparison": report.to_json()})
+    else:
+        print(render_inventory(inv))
+        print()
+        print(render_report(report))
+    return _exit_code(report)
 
 
 def _validate(args) -> int:
-    raise NotImplementedError("validate")
+    from . import checks
+    from .report import render_report
+    from .sources.gitdir import PackageDir
+    from .trust.keys import load_keyring
+
+    report, _ = checks.run(PackageDir.open(args.package), load_keyring(args.keys))
+    if args.json:
+        _print_json(report.to_json())
+    else:
+        print(render_report(report))
+    return _exit_code(report)
 
 
 def _plan(args) -> int:
