@@ -101,7 +101,7 @@ def read_dar(path: str | Path) -> Dar:
             if name == main_name:
                 main = pkg
     assert main is not None
-    return Dar(str(path), hashlib.sha256(data).hexdigest(), manifest, main, packages, data)
+    return Dar(str(path.resolve()), hashlib.sha256(data).hexdigest(), manifest, main, packages, data)
 
 
 def _parse_manifest(raw: str) -> dict[str, str]:
