@@ -1,0 +1,5 @@
+module Example.Lib where
+
+data Amount = Amount with
+    value : Decimal
+  deriving (Eq, Show)

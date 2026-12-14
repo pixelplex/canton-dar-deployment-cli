@@ -1,0 +1,10 @@
+module Example.App where
+
+import Example.Lib
+
+template Holding
+  with
+    owner : Party
+    amount : Amount
+  where
+    signatory owner
