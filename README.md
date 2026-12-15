@@ -25,6 +25,8 @@ python3 -m venv .venv
 
 ## Walkthrough
 
+To try every step on a local Canton sandbox with a ready-made signed package, follow [`example/demo`](example/demo/README.md).
+
 ### 1. The package
 
 `darctl` reads a package directory in the layout of an App Provider repository from CIP-168:

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "package_name": "example-app",
+  "package_version": "1.0.0",
+  "package_id": "3650c07bcae474d48d0c6ca382fe8abeffff681b603b8d43cfe5e11787dd2f0d",
+  "dar_sha256": "68f29df575e599b893d16c4330a934e6f3beb9d20f47710738028dec134368f9",
+  "release_date": "2026-12-14T00:00:00Z",
+  "description": "Fixture package",
+  "publisher": {
+    "name": "Other App Provider",
+    "organization": "Example App Provider Ltd",
+    "key_id": "SHA256:hCR/x4vLvJTsFXoannRFJ1r8A/zPpy0dzY49bozopZ4",
+    "repository_url": "https://example.com/packages"
+  },
+  "dependencies": [
+    {
+      "package_name": "example-lib",
+      "package_version": "1.0.0",
+      "package_id": "0b58b4abb14114a5cd216d368ca822f6fbcfd827ea76150a04f164752b284608"
+    }
+  ],
+  "contact": {
+    "security_email": "security@example.com",
+    "support_url": "https://example.com/support"
+  },
+  "extensions": {}
+}

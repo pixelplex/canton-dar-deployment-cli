@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "owner": {
+    "name": "Example App Provider",
+    "role": "publisher",
+    "domain": "example.com"
+  },
+  "keys": [
+    {
+      "key_id": "SHA256:hCR/x4vLvJTsFXoannRFJ1r8A/zPpy0dzY49bozopZ4",
+      "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDd9KSlXNF1j1WUSpZo4LvK6IzlGNg6S1QAy3xOmjrmK",
+      "valid_from": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "extensions": {}
+}
